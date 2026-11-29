@@ -230,3 +230,16 @@ describe("PATCH /api/moderator/requests/[id]: авторизация", () => {
     expect(res.status).toBe(401);
   });
 });
+
+describe("GET /api/moderator/requests: фильтр по категории", () => {
+  it("фильтрует по категории и отвечает 400 на неизвестную", async () => {
+    await createOne();
+    const cookie = validSessionCookie();
+    const tech = await listRequests(makeRequest("/api/moderator/requests?category=tech", { cookie }));
+    expect((await tech.json()).requests).toHaveLength(1);
+    const idea = await listRequests(makeRequest("/api/moderator/requests?category=idea", { cookie }));
+    expect((await idea.json()).requests).toEqual([]);
+    const bad = await listRequests(makeRequest("/api/moderator/requests?category=foo", { cookie }));
+    expect(bad.status).toBe(400);
+  });
+});
