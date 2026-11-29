@@ -57,3 +57,5 @@ export const statusFilterSchema = z.enum(STATUSES).optional();
 export function firstIssueMessage(error: z.ZodError): string {
   return error.issues[0]?.message ?? "Некорректные данные";
 }
+
+export const categoryFilterSchema = z.enum(CATEGORIES).optional();

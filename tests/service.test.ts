@@ -159,3 +159,14 @@ describe("порядок списка модератора", () => {
     expect(listForModerator(deps).map((r) => r.text)).toEqual(["второе", "первое"]);
   });
 });
+
+describe("фильтр по категории", () => {
+  it("возвращает только нужную категорию, в том числе вместе со статусом", () => {
+    const deps = createTestDeps();
+    submitRequest(deps, DEVICE, { category: "tech", text: "a" });
+    submitRequest(deps, DEVICE, { category: "canteen", text: "b" });
+    expect(listForModerator(deps, undefined, "canteen").map((r) => r.text)).toEqual(["b"]);
+    expect(listForModerator(deps, undefined, "tech").map((r) => r.text)).toEqual(["a"]);
+    expect(listForModerator(deps, "resolved", "canteen")).toEqual([]);
+  });
+});
