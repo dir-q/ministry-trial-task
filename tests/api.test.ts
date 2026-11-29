@@ -200,3 +200,33 @@ describe("PATCH /api/moderator/requests/[id]", () => {
     expect((await call("abc", { status: "in_progress" })).status).toBe(400);
   });
 });
+
+
+describe("PATCH /api/moderator/requests/[id]: авторизация", () => {
+  it("без cookie — 401 и статус не меняется", async () => {
+    const record = await createOne();
+    const res = await patchRequest(
+      makeRequest(`/api/moderator/requests/${record.id}`, {
+        method: "PATCH",
+        body: { status: "in_progress" },
+      }),
+      routeParams(record.id),
+    );
+    expect(res.status).toBe(401);
+    expect(findByCode(db, record.code)?.status).toBe("new");
+  });
+
+  it("с поддельной cookie — 401", async () => {
+    const record = await createOne();
+    const forged = `${SESSION_COOKIE}=fake.token`;
+    const res = await patchRequest(
+      makeRequest(`/api/moderator/requests/${record.id}`, {
+        method: "PATCH",
+        body: { status: "in_progress" },
+        cookie: forged,
+      }),
+      routeParams(record.id),
+    );
+    expect(res.status).toBe(401);
+  });
+});
