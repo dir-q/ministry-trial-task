@@ -148,3 +148,14 @@ describe("изменение модератором", () => {
     expect(findByCode(deps.db, code)!.status).toBe("new");
   });
 });
+
+
+describe("порядок списка модератора", () => {
+  it("новые обращения сверху", () => {
+    const deps = createTestDeps();
+    submit(deps, "первое");
+    deps.clock.advance(MINUTE);
+    submit(deps, "второе");
+    expect(listForModerator(deps).map((r) => r.text)).toEqual(["второе", "первое"]);
+  });
+});
