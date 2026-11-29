@@ -128,3 +128,12 @@ describe("applyModeratorUpdate", () => {
     expect(result).toMatchObject({ ok: true, fields: { publicReply: null } });
   });
 });
+
+
+describe("причина отклонения: пробелы", () => {
+  it("строка из пробелов недействительна", () => {
+    expect(isValidRejectionReason("   ")).toBe(false);
+    expect(isValidRejectionReason("\n\t")).toBe(false);
+    expect(isValidRejectionReason(" нет данных ")).toBe(true);
+  });
+});
